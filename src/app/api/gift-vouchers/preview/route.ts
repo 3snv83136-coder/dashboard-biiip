@@ -1,5 +1,6 @@
 import { requireSession } from "@/lib/api-auth";
 import { giftVoucherEmailHtml } from "@/lib/club-emails";
+import { publicOrigin } from "@/lib/club-format";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,6 @@ export async function POST(req: Request) {
     created_by: "",
     created_at: "",
     updated_at: "",
-  });
+  }, publicOrigin(req));
   return NextResponse.json({ html });
 }
