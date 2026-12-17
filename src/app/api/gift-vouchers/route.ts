@@ -1,5 +1,6 @@
 import { requireSession } from "@/lib/api-auth";
 import { sendGiftVoucherEmail } from "@/lib/club-emails";
+import { publicOrigin } from "@/lib/club-format";
 import { parseGiftVoucherInput } from "@/lib/gift-voucher-input";
 import {
   createGiftVoucher,
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ voucher }, { status: 201 });
   }
 
-  const result = await sendGiftVoucherEmail(voucher);
+  const result = await sendGiftVoucherEmail(voucher, publicOrigin(req));
   // Envoi simulé (pas de clé Brevo) : le bon reste « non envoyé ».
   const updated = result.simulated
     ? voucher

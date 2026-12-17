@@ -1,5 +1,6 @@
 import { requireSession } from "@/lib/api-auth";
 import { sendGiftVoucherEmail } from "@/lib/club-emails";
+import { publicOrigin } from "@/lib/club-format";
 import { findGiftVoucher, updateGiftVoucher } from "@/lib/gift-vouchers";
 import { nowIso } from "@/lib/ids";
 import { NextResponse } from "next/server";
@@ -7,7 +8,7 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 
 /** Envoie (ou renvoie) le bon cadeau par email au bénéficiaire. */
-export async function POST(_req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, { params }: { params: { id: string } }) {
   const { error } = await requireSession(["admin", "staff"]);
   if (error) return error;
 
@@ -19,7 +20,7 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
     return NextResponse.json({ error: "Ce bon est annulé" }, { status: 400 });
   }
 
-  const result = await sendGiftVoucherEmail(voucher);
+  const result = await sendGiftVoucherEmail(voucher, publicOrigin(req));
   // Envoi simulé (pas de clé Brevo) : on ne marque pas le bon comme envoyé.
   const updated = result.simulated
     ? voucher
