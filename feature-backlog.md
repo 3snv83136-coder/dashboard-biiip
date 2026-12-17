@@ -37,7 +37,8 @@
 - [ ] Rappels automatiques aux artistes (J-7, J-1) par email/SMS
 - [ ] Signature électronique des contrats GUSO
 - [ ] Gestion des cachets / export compta
-- [ ] Bon cadeau / suivi des ventes
+- [x] Bons cadeaux : génération (code unique) + envoi par email + suivi utilisé/annulé ✅ *(écran `/cadeaux`, sans paiement)*
+- [ ] Suivi des ventes de bons cadeaux
 - [ ] Web radio « Radioactive » — calendrier émissions, conducteurs, invités ✅ *(en cours dans le dashboard)*
 - [ ] Application mobile native (seulement si la web-app ne suffit plus)
 

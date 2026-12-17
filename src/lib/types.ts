@@ -11,6 +11,7 @@ export type SendStatus = "pending" | "sent" | "failed";
 export type MediaType = "photo" | "video";
 export type RadioEpisodeStatus = "draft" | "confirme" | "diffuse" | "archive";
 export type RadioGuestRole = "invite" | "co_host" | "chroniqueur";
+export type VoucherStatus = "active" | "used" | "cancelled";
 
 export interface User {
   _id: string;
@@ -262,6 +263,27 @@ export interface SeatReservation {
   member_id: string | null;
   /** N° public dénormalisé (saisie résa ou lookup). */
   member_number?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Bon cadeau généré par le staff et envoyé par email (aucun paiement géré ici). */
+export interface GiftVoucher {
+  _id: string;
+  voucher_code: string;
+  recipient_name: string;
+  recipient_email: string;
+  offered_by_name: string;
+  offer_label: string;
+  gift_message: string;
+  valid_until_date: string;
+  voucher_status: VoucherStatus;
+  used_at: string | null;
+  send_status: SendStatus;
+  sent_at: string | null;
+  provider_message_id: string;
+  internal_notes: string;
+  created_by: string;
   created_at: string;
   updated_at: string;
 }

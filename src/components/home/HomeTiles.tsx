@@ -7,6 +7,7 @@ import {
   CalendarDays,
   Contact,
   FileText,
+  Gift,
   Home,
   ImageIcon,
   KeyRound,
@@ -35,6 +36,7 @@ const ICONS = {
   key: KeyRound,
   ticket: Ticket,
   cash: Wallet,
+  gift: Gift,
 } as const;
 
 export function HomeTiles() {
