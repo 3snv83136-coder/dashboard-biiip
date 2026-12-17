@@ -1,9 +1,12 @@
 import { sendDocumentEmail, type EmailSendResult } from "./brevo";
 import { escapeHtml, formatJoinDate, formatLongDate, formatTime } from "./club-format";
 import { VENUE_FULL_ADDRESS } from "./constants";
-import type { Member, SeatReservation, Show } from "./types";
+import type { GiftVoucher, Member, SeatReservation, Show } from "./types";
 
-function shell(inner: string): string {
+const DEFAULT_FOOTER =
+  "Tu reçois cet email suite à ton inscription. Pour faire supprimer tes données, réponds simplement à ce message.";
+
+function shell(inner: string, footer: string = DEFAULT_FOOTER): string {
   return `<!doctype html><html><body style="margin:0;background:#05080e;font-family:Arial,Helvetica,sans-serif;color:#eaf6ff">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#05080e"><tr><td align="center" style="padding:28px 14px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#0b111c;border-radius:18px;border:1px solid #24354d">
@@ -11,7 +14,7 @@ function shell(inner: string): string {
 <div style="font-size:40px;font-weight:900;color:#19b2ea;line-height:1">BIIIP</div>
 <div style="font-size:13px;font-weight:700;letter-spacing:5px;color:#8fe3ff;margin-top:4px">COMEDY CLUB</div>
 ${inner}
-<p style="margin:28px 0 0;font-size:12px;color:#6d8299;line-height:1.5">Biiip Comedy Club — ${escapeHtml(VENUE_FULL_ADDRESS)}<br>Tu reçois cet email suite à ton inscription. Pour faire supprimer tes données, réponds simplement à ce message.</p>
+<p style="margin:28px 0 0;font-size:12px;color:#6d8299;line-height:1.5">Biiip Comedy Club — ${escapeHtml(VENUE_FULL_ADDRESS)}<br>${footer}</p>
 </td></tr></table></td></tr></table></body></html>`;
 }
 
@@ -85,6 +88,64 @@ export async function sendReservationEmail(
   } catch (err) {
     const message = err instanceof Error ? err.message : "Erreur email";
     console.error("[club-emails] réservation", err);
+    return {
+      ok: false,
+      simulated: false,
+      brevo_configured: Boolean(process.env.BREVO_API_KEY?.trim()),
+      error: message,
+    };
+  }
+}
+
+function nl2br(s: string): string {
+  return escapeHtml(s).replace(/\r?\n/g, "<br>");
+}
+
+/** Contenu HTML du bon cadeau (email + aperçu dashboard). */
+export function giftVoucherEmailHtml(v: GiftVoucher): string {
+  const from = v.offered_by_name.trim();
+  const message = v.gift_message.trim();
+  const validity = v.valid_until_date
+    ? `Valable jusqu'au <b style="color:#eaf6ff">${escapeHtml(formatLongDate(v.valid_until_date))} ${v.valid_until_date.slice(0, 4)}</b>`
+    : "";
+  const inner = `
+<h1 style="font-size:22px;margin:26px 0 6px">${escapeHtml(v.recipient_name)}, on t'offre une soirée !</h1>
+<p style="margin:0;color:#93a9c2;font-size:15px;line-height:1.5">${
+    from
+      ? `<b style="color:#eaf6ff">${escapeHtml(from)}</b> t'offre un bon cadeau au Biiip Comedy Club.`
+      : "Tu as reçu un bon cadeau pour le Biiip Comedy Club."
+  }</p>
+${
+  message
+    ? `<div style="margin-top:18px;padding:14px 16px;border-left:3px solid #ff2d8a;background:#111a29;border-radius:8px;font-size:15px;line-height:1.5;color:#eaf6ff;font-style:italic">${nl2br(message)}</div>`
+    : ""
+}
+<div style="margin-top:22px;border:2px dashed #ff2d8a;border-radius:16px;padding:22px;text-align:center">
+<div style="font-size:11px;letter-spacing:3px;color:#ff8fc4;font-weight:700">BON CADEAU</div>
+<div style="font-size:20px;font-weight:800;margin-top:10px;line-height:1.3">${escapeHtml(v.offer_label)}</div>
+<div style="font-size:12px;color:#93a9c2;margin-top:18px;letter-spacing:1px">TON CODE</div>
+<div style="font-size:24px;font-weight:800;letter-spacing:3px;margin-top:4px;color:#19b2ea;font-family:'Courier New',monospace">${escapeHtml(v.voucher_code)}</div>
+${validity ? `<div style="font-size:13px;color:#93a9c2;margin-top:14px">${validity}</div>` : ""}
+</div>
+<p style="margin:20px 0 0;font-size:14px;color:#93a9c2;line-height:1.5">Pour en profiter : réponds à cet email ou présente ce code à l'entrée en réservant ta soirée. La cave ne fait que 19 places, pense à réserver tôt !</p>`;
+  return shell(
+    inner,
+    "Tu reçois cet email car quelqu'un t'a offert un bon cadeau. Pour faire supprimer tes données, réponds simplement à ce message."
+  );
+}
+
+/** Envoi du bon cadeau au bénéficiaire. */
+export async function sendGiftVoucherEmail(v: GiftVoucher): Promise<EmailSendResult> {
+  const subject = v.offered_by_name.trim()
+    ? `${v.offered_by_name.trim()} t'offre un bon cadeau au Biiip Comedy Club`
+    : "Ton bon cadeau Biiip Comedy Club";
+  try {
+    const result = await sendDocumentEmail(v.recipient_email, subject, giftVoucherEmailHtml(v));
+    if (!result.ok) console.error("[club-emails] bon cadeau échec", result.error);
+    return result;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Erreur email";
+    console.error("[club-emails] bon cadeau", err);
     return {
       ok: false,
       simulated: false,

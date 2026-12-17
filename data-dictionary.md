@@ -290,6 +290,31 @@ URL publique : `/api/uploads/{_id}`.
 
 ---
 
+## Collection `gift_vouchers`
+Bons cadeaux générés par le staff (écran **Bons cadeaux**, `/cadeaux`) et envoyés par email au bénéficiaire. **Aucun paiement géré dans l’app** (règlement éventuel hors app, à noter dans `internal_notes`). Écrits unitairement via `src/lib/gift-vouchers.ts`, **hors** `saveStore`.
+
+| Champ | Type | Description |
+|---|---|---|
+| `_id` | string | Identifiant (`gift_…`) |
+| `voucher_code` | string | Code unique à présenter, `CADEAU-XXXX-XXXX` (alphabet sans 0/O/1/I/L) |
+| `recipient_name` | string | Nom du bénéficiaire |
+| `recipient_email` | string | Email du bénéficiaire (minuscules) |
+| `offered_by_name` | string | Nom de la personne qui offre (vide = anonyme) |
+| `offer_label` | string | Ce que le bon offre (ex. « 2 places + 2 boissons offertes ») |
+| `gift_message` | string | Message personnel affiché dans l’email |
+| `valid_until_date` | date | Date de fin de validité (`YYYY-MM-DD`, défaut +12 mois) |
+| `voucher_status` | enum | `active` \| `used` \| `cancelled` (« expiré » = `active` + date dépassée, calculé) |
+| `used_at` | date \| null | Date d’utilisation |
+| `send_status` | enum | `pending` \| `sent` \| `failed` |
+| `sent_at` | date \| null | Dernier envoi réussi |
+| `provider_message_id` | string | ID retourné par Brevo |
+| `internal_notes` | string | Notes staff |
+| `created_by` | objectId | Réf. `users._id` |
+| `created_at` | date | Création |
+| `updated_at` | date | Mise à jour |
+
+---
+
 ## Collection `social_posts` *(v1.1 — publication réseaux sociaux)*
 Prépare et publie des posts sur Instagram / Facebook / TikTok.
 
@@ -363,6 +388,7 @@ Invités et intervenants liés à une émission radio.
 - `doc_status` : `draft`, `sent`, `signed`
 - `contacts.source` : `soiree`, `billetweb`, `manuel`, `avis`, `import`
 - `membership_status` : `pending`, `active`, `lapsed`, `cancelled`
+- `voucher_status` : `active`, `used`, `cancelled`
 - `reservation_status` : `confirmee`, `presente`, `annulee`
 - `send_status` : `pending`, `sent`, `failed`
 - `media_type` : `photo`, `video`

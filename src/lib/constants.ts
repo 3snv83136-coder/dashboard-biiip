@@ -7,6 +7,7 @@ import type {
   RadioEpisodeStatus,
   RadioGuestRole,
   ShowType,
+  VoucherStatus,
 } from "./types";
 
 export const GOOGLE_REVIEW_URL =
@@ -117,6 +118,29 @@ export const RADIO_GUEST_ROLE_LABELS: Record<RadioGuestRole, string> = {
   chroniqueur: "Chroniqueur",
 };
 
+export const VOUCHER_STATUS_LABELS: Record<VoucherStatus, string> = {
+  active: "Valide",
+  used: "Utilisé",
+  cancelled: "Annulé",
+};
+
+export const VOUCHER_STATUS_COLORS: Record<VoucherStatus, string> = {
+  active: "#3ddc97",
+  used: "#00d9ff",
+  cancelled: "#e94560",
+};
+
+/** Propositions rapides pour le champ `offer_label`. */
+export const GIFT_OFFER_PRESETS = [
+  "1 soirée au Biiip Comedy Club",
+  "2 places pour une soirée au Biiip Comedy Club",
+  "1 place + 1 boisson offerte",
+  "2 places + 2 boissons offertes",
+] as const;
+
+/** Validité par défaut d'un bon cadeau (mois). */
+export const GIFT_VOUCHER_DEFAULT_VALIDITY_MONTHS = 12;
+
 export const STAFF_NAV = [
   {
     href: "/accueil",
@@ -188,6 +212,14 @@ export const STAFF_NAV = [
     color: "#19b2ea",
     image:
       "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80",
+  },
+  {
+    href: "/cadeaux",
+    label: "Bons cadeaux",
+    icon: "gift",
+    color: "#ff2d8a",
+    image:
+      "https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=800&q=80",
   },
   {
     href: "https://caisse-biiip.vercel.app/",
